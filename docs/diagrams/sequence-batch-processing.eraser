@@ -1,0 +1,98 @@
+// Batch Processing (All Locations)
+// Shows how ThermaFlow efficiently processes multiple locations using cache
+// Color scheme: Blue = User/UI, Purple = App Logic, Orange = Workers, Green = Cache, Yellow = Calculator
+
+User [icon: user, color: blue]
+MainApp [icon: svelte, color: purple]
+ProgressBar [icon: clock, color: blue]
+WorkerManager [icon: cpu, color: purple]
+WorkerPool [icon: server, color: orange]
+CSVWorker [icon: server, color: orange]
+Cache [icon: database, color: green]
+Calculator [icon: calculator, color: yellow]
+ResultsCard [icon: check-circle, color: blue]
+ResultsTable [icon: table, color: blue]
+
+User > MainApp: Click Calculate All Locations
+activate MainApp
+
+MainApp > MainApp: Set batchProcessing = true
+MainApp > ProgressBar: Show batch progress
+activate ProgressBar
+
+MainApp > WorkerManager: scanLocationIds(file)
+activate WorkerManager
+WorkerManager > MainApp: locationIds array
+deactivate WorkerManager
+
+MainApp > MainApp: batchResults = []
+MainApp > MainApp: Start batch timer
+
+loop [label: for each locationId in locationIds] {
+  MainApp > ProgressBar: Update location counter
+  ProgressBar > User: Show Processing location X of Y
+
+  MainApp > WorkerManager: processFile(file, locationId)
+  activate WorkerManager
+
+  alt [label: First location - Cache MISS] {
+    WorkerManager > WorkerPool: Get worker
+    activate WorkerPool
+    WorkerPool > CSVWorker: Process with indexing
+    activate CSVWorker
+
+    CSVWorker > CSVWorker: Stream parse entire file
+    CSVWorker > CSVWorker: Build index for ALL locations
+    CSVWorker > CSVWorker: Calculate for current location
+    CSVWorker > WorkerPool: Result with IndexedFileData
+    deactivate CSVWorker
+
+    WorkerPool > WorkerManager: Result
+    WorkerManager > WorkerPool: Release worker
+    deactivate WorkerPool
+
+    WorkerManager > Cache: Store indexed data in cache
+    activate Cache
+    Cache > Cache: Store complete location index
+    deactivate Cache
+  } else [label: Subsequent locations - Cache HIT] {
+    WorkerManager > Cache: Retrieve cached data
+    activate Cache
+    Cache > WorkerManager: IndexedFileData with all locations
+    deactivate Cache
+
+    WorkerManager > Calculator: Calculate from cached readings
+    activate Calculator
+    Calculator > WorkerManager: Return result fromCache true
+    deactivate Calculator
+  }
+
+  WorkerManager > MainApp: ProcessingResult
+  deactivate WorkerManager
+
+  MainApp > MainApp: batchResults.push(result)
+  MainApp > ProgressBar: Update progress
+  ProgressBar > User: Show completion percentage
+}
+
+MainApp > MainApp: Calculate batch statistics
+MainApp > MainApp: Set batchProcessing = false
+MainApp > ProgressBar: Hide progress
+deactivate ProgressBar
+
+MainApp > ResultsCard: Display batch summary
+activate ResultsCard
+ResultsCard > User: Show aggregate statistics
+deactivate ResultsCard
+
+MainApp > ResultsTable: Display individual results
+activate ResultsTable
+
+loop [label: for each result in batchResults] {
+  ResultsTable > ResultsTable: Add row with location details
+}
+
+ResultsTable > User: Show sortable results table
+deactivate ResultsTable
+
+deactivate MainApp

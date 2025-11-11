@@ -1,0 +1,83 @@
+
+services:
+  # Development service (use with: docker compose up dev)
+  dev:
+    container_name: thermaflow-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - MAX_FILE_SIZE_BYTES=${MAX_FILE_SIZE_BYTES:-524288000}
+      - FILE_SIZE_WARNING_THRESHOLD=${FILE_SIZE_WARNING_THRESHOLD:-104857600}
+      - MAX_LOCATION_ID_LENGTH=${MAX_LOCATION_ID_LENGTH:-200}
+      - PROGRESS_UPDATE_INTERVAL=${PROGRESS_UPDATE_INTERVAL:-10}
+      - CHUNK_SIZE_BYTES=${CHUNK_SIZE_BYTES:-1048576}
+      - ESTIMATED_BYTES_PER_ROW=${ESTIMATED_BYTES_PER_ROW:-500}
+      - UI_DEBOUNCE_MS=${UI_DEBOUNCE_MS:-500}
+      - WORKER_TIMEOUT_MS=${WORKER_TIMEOUT_MS:-300000}
+    restart: unless-stopped
+
+  # Production service (use with: docker compose up prod)
+  prod:
+    container_name: thermaflow-prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - MAX_FILE_SIZE_BYTES=${MAX_FILE_SIZE_BYTES:-524288000}
+        - FILE_SIZE_WARNING_THRESHOLD=${FILE_SIZE_WARNING_THRESHOLD:-104857600}
+        - MAX_LOCATION_ID_LENGTH=${MAX_LOCATION_ID_LENGTH:-200}
+        - PROGRESS_UPDATE_INTERVAL=${PROGRESS_UPDATE_INTERVAL:-10}
+        - CHUNK_SIZE_BYTES=${CHUNK_SIZE_BYTES:-1048576}
+        - ESTIMATED_BYTES_PER_ROW=${ESTIMATED_BYTES_PER_ROW:-500}
+        - UI_DEBOUNCE_MS=${UI_DEBOUNCE_MS:-500}
+        - WORKER_TIMEOUT_MS=${WORKER_TIMEOUT_MS:-300000}
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MAX_FILE_SIZE_BYTES=${MAX_FILE_SIZE_BYTES:-524288000}
+      - FILE_SIZE_WARNING_THRESHOLD=${FILE_SIZE_WARNING_THRESHOLD:-104857600}
+      - MAX_LOCATION_ID_LENGTH=${MAX_LOCATION_ID_LENGTH:-200}
+      - PROGRESS_UPDATE_INTERVAL=${PROGRESS_UPDATE_INTERVAL:-10}
+      - CHUNK_SIZE_BYTES=${CHUNK_SIZE_BYTES:-1048576}
+      - ESTIMATED_BYTES_PER_ROW=${ESTIMATED_BYTES_PER_ROW:-500}
+      - UI_DEBOUNCE_MS=${UI_DEBOUNCE_MS:-500}
+      - WORKER_TIMEOUT_MS=${WORKER_TIMEOUT_MS:-300000}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://0.0.0.0:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Test service (use with: docker compose up test)
+  test:
+    container_name: thermaflow-test
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    environment:
+      - NODE_ENV=test
+      - CI=true
+      - HEADLESS=1
+      - MAX_FILE_SIZE_BYTES=${MAX_FILE_SIZE_BYTES:-524288000}
+      - FILE_SIZE_WARNING_THRESHOLD=${FILE_SIZE_WARNING_THRESHOLD:-104857600}
+      - MAX_LOCATION_ID_LENGTH=${MAX_LOCATION_ID_LENGTH:-200}
+      - PROGRESS_UPDATE_INTERVAL=${PROGRESS_UPDATE_INTERVAL:-10}
+      - CHUNK_SIZE_BYTES=${CHUNK_SIZE_BYTES:-1048576}
+      - ESTIMATED_BYTES_PER_ROW=${ESTIMATED_BYTES_PER_ROW:-500}
+      - UI_DEBOUNCE_MS=${UI_DEBOUNCE_MS:-500}
+      - WORKER_TIMEOUT_MS=${WORKER_TIMEOUT_MS:-300000}
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results

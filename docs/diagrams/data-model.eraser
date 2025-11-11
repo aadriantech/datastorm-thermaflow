@@ -1,0 +1,98 @@
+// Data Model and Type Relationships
+// Shows all TypeScript interfaces and their relationships
+
+// Input data from CSV
+DataStreamRecord [color: blue] {
+  CharacteristicName string
+  ResultValue string
+  MonitoringLocationID string
+  ActivityStartDate string
+  ActivityStartTime string
+}
+
+// Parsed temperature reading
+TemperatureReading [color: green] {
+  temperature number
+  locationId string
+}
+
+// Result of processing a single location
+ProcessingResult [color: purple] {
+  average number
+  count number
+  processingTimeMs number
+  fileSizeBytes number
+  locationId string
+  fromCache boolean
+}
+
+// Result of scanning for location IDs
+ScanResult [color: orange] {
+  locationIds string
+  count number
+  scanTimeMs number
+  fileSizeBytes number
+}
+
+// Indexed file data stored in cache
+IndexedFileData [color: cyan] {
+  data Map
+  locationIds string
+  totalRecords number
+  indexTimeMs number
+  fileSizeBytes number
+}
+
+// Cache entry in LRU cache
+CacheEntry [color: red] {
+  key string
+  timestamp number
+  memorySize number
+}
+
+// File validation result
+FileValidation [color: yellow] {
+  valid boolean
+  warnings string
+}
+
+// Validation error details
+ValidationError [color: yellow] {
+  message string
+  field string
+  code string
+}
+
+// Message sent to worker
+WorkerMessage [color: gray] {
+  type string
+  payload string
+  messageId string
+}
+
+// Result returned from worker
+WorkerResult [color: gray] {
+  success boolean
+  data string
+  error string
+  messageId string
+}
+
+// Browser File object
+File [color: pink] {
+  name string
+  size number
+  lastModified number
+  type string
+}
+
+// Relationships
+DataStreamRecord > TemperatureReading
+TemperatureReading < IndexedFileData
+IndexedFileData - CacheEntry
+IndexedFileData > ProcessingResult
+IndexedFileData > ScanResult
+WorkerMessage - WorkerResult
+File - FileValidation
+File - CacheEntry
+FileValidation > ValidationError

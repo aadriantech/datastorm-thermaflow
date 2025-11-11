@@ -1,0 +1,82 @@
+// Worker Pool Management Flowchart
+// Shows how workers are created, reused, and managed for optimal performance
+// Color scheme: Green = Success/Reuse, Blue = Processing, Yellow = Decisions, Purple = Worker Operations, Orange = Cache, Red = Terminate
+
+Start [shape: oval, label: "Process Request", color: blue]
+CheckPool [shape: diamond, label: "Worker available in pool?", color: yellow]
+GetFromPool [shape: rect, label: "Get worker from pool", color: green]
+CheckMax [shape: diamond, label: "Pool size < max 3?", color: yellow]
+CreateNew [shape: rect, label: "Create new worker", color: purple]
+WaitForWorker [shape: rect, label: "Wait for worker to be released", color: orange]
+ConfigWorker [shape: rect, label: "Configure worker message handlers", color: blue]
+PostMessage [shape: rect, label: "Post message to worker", color: blue]
+WorkerProcessing [shape: rect, label: "Worker processes in background thread", color: purple]
+CheckType [shape: diamond, label: "Task type?", color: yellow]
+StreamParseScan [shape: rect, label: "Stream parse for location IDs", color: blue]
+CheckCache [shape: diamond, label: "Cache hit?", color: yellow]
+StreamParseIndex [shape: rect, label: "Stream parse and build index", color: blue]
+UseCache [shape: rect, label: "Use cached indexed data", color: orange]
+DeduplicateLocations [shape: rect, label: "Deduplicate using Set", color: blue]
+SortLocations [shape: rect, label: "Sort location IDs alphabetically", color: blue]
+ReturnScan [shape: rect, label: "Return ScanResult", color: green]
+BuildIndex [shape: rect, label: "Build Map of readings per location", color: blue]
+CalculateAverage [shape: rect, label: "Calculate average for target location", color: blue]
+ReturnIndexed [shape: rect, label: "Return result with IndexedFileData", color: green]
+FastCalc [shape: rect, label: "Fast calculation from cache", color: orange]
+ReturnCached [shape: rect, label: "Return result fromCache true", color: orange]
+ReceiveResult [shape: rect, label: "Main thread receives result", color: green]
+CheckPoolSize [shape: diamond, label: "Pool has space?", color: yellow]
+ReturnToPool [shape: rect, label: "Return worker to pool for reuse", color: green]
+TerminateWorker [shape: rect, label: "Terminate worker - pool full", color: red]
+UpdatePoolState [shape: rect, label: "Update pool state", color: blue]
+End [shape: oval, label: "Request Complete", color: green]
+
+Start > CheckPool
+
+CheckPool > GetFromPool: Yes
+CheckPool > CheckMax: No
+
+CheckMax > CreateNew: Yes
+CheckMax > WaitForWorker: No
+
+WaitForWorker > GetFromPool
+
+GetFromPool > ConfigWorker
+CreateNew > ConfigWorker
+
+ConfigWorker > PostMessage
+
+PostMessage > WorkerProcessing
+
+WorkerProcessing > CheckType
+
+CheckType > StreamParseScan: Scan
+CheckType > CheckCache: Process
+
+CheckCache > StreamParseIndex: Yes
+CheckCache > UseCache: No
+
+StreamParseScan > DeduplicateLocations
+DeduplicateLocations > SortLocations
+SortLocations > ReturnScan
+
+StreamParseIndex > BuildIndex
+BuildIndex > CalculateAverage
+CalculateAverage > ReturnIndexed
+
+UseCache > FastCalc
+FastCalc > ReturnCached
+
+ReturnScan > ReceiveResult
+ReturnIndexed > ReceiveResult
+ReturnCached > ReceiveResult
+
+ReceiveResult > CheckPoolSize
+
+CheckPoolSize > ReturnToPool: Yes
+CheckPoolSize > TerminateWorker: No
+
+ReturnToPool > UpdatePoolState
+TerminateWorker > UpdatePoolState
+
+UpdatePoolState > End

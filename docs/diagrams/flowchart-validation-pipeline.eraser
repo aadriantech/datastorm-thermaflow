@@ -1,0 +1,124 @@
+// Input Validation Pipeline Flowchart
+// Shows all validation stages for file and location inputs
+// Color scheme: Green = Success, Blue = Processing, Yellow = Decisions, Red = Errors, Orange = Warnings
+
+Start [shape: oval, label: "User Input", color: blue]
+CheckInputType [shape: diamond, label: "Input type?", color: yellow]
+FileValidation [shape: rect, label: "Start file validation", color: blue]
+LocationValidation [shape: rect, label: "Start location validation", color: blue]
+CheckNull [shape: diamond, label: "File is null?", color: yellow]
+ErrorNoFile [shape: rect, label: "Error: No file selected", color: red]
+CheckExtension [shape: diamond, label: "Extension == .csv?", color: yellow]
+ErrorWrongType [shape: rect, label: "Error: Must be CSV file", color: red]
+CheckMimeType [shape: diamond, label: "MIME type valid?", color: yellow]
+WarnMimeType [shape: rect, label: "Warning: Check file format", color: orange]
+CheckSizeMax [shape: diamond, label: "Size <= 500MB?", color: yellow]
+ErrorTooLarge [shape: rect, label: "Error: File exceeds 500MB limit", color: red]
+CheckSizeLarge [shape: diamond, label: "Size > 100MB?", color: yellow]
+WarnLargeFile [shape: rect, label: "Warning: Large file may take time", color: orange]
+ValidationSuccess [shape: rect, label: "Validation passed", color: green]
+ReturnFileErrors [shape: rect, label: "Return validation result with errors", color: red]
+ReturnFileWarnings [shape: rect, label: "Return validation result with warnings", color: orange]
+ReturnFileSuccess [shape: rect, label: "Return validation result valid = true", color: green]
+EndFile [shape: oval, label: "File validation complete", color: blue]
+CheckEmpty [shape: diamond, label: "Location ID empty?", color: yellow]
+ErrorEmptyLocation [shape: rect, label: "Error: Location ID required", color: red]
+TrimWhitespace [shape: rect, label: "Trim leading and trailing whitespace", color: blue]
+CheckLength [shape: diamond, label: "Length <= 200 chars?", color: yellow]
+ErrorTooLong [shape: rect, label: "Error: Location ID too long max 200", color: red]
+CheckSpecialChars [shape: diamond, label: "Contains invalid chars?", color: yellow]
+ErrorInvalidChars [shape: rect, label: "Error: Invalid characters in location ID", color: red]
+CheckAvailable [shape: diamond, label: "Available locations exist?", color: yellow]
+CheckInList [shape: diamond, label: "Location in available list?", color: yellow]
+LocationSuccess [shape: rect, label: "Validation passed", color: green]
+WarnNotInList [shape: rect, label: "Warning: Location not found in scan results", color: orange]
+ManualEntry [shape: rect, label: "Manual entry mode", color: blue]
+ReturnLocationErrors [shape: rect, label: "Return validation result with errors", color: red]
+ReturnLocationSuccess [shape: rect, label: "Return validation result valid = true", color: green]
+EndLocation [shape: oval, label: "Location validation complete", color: blue]
+ProcessValid [shape: diamond, label: "All validations passed?", color: yellow]
+EnableProcessing [shape: rect, label: "Enable processing button", color: green]
+DisableProcessing [shape: rect, label: "Disable processing button", color: red]
+ShowUserSuccess [shape: rect, label: "Show success state to user", color: green]
+ShowUserError [shape: rect, label: "Show error or warning to user", color: red]
+End [shape: oval, label: "Validation Complete", color: green]
+
+Start > CheckInputType
+
+CheckInputType > FileValidation: File
+CheckInputType > LocationValidation: Location ID
+
+FileValidation > CheckNull
+CheckNull > ErrorNoFile: Yes
+CheckNull > CheckExtension: No
+
+CheckExtension > ErrorWrongType: No
+CheckExtension > CheckMimeType: Yes
+
+CheckMimeType > WarnMimeType: No
+CheckMimeType > CheckSizeMax: Yes
+
+WarnMimeType > CheckSizeMax
+
+CheckSizeMax > ErrorTooLarge: No
+CheckSizeMax > CheckSizeLarge: Yes
+
+CheckSizeLarge > WarnLargeFile: Yes
+CheckSizeLarge > ValidationSuccess: No
+
+WarnLargeFile > ValidationSuccess
+
+ErrorNoFile > ReturnFileErrors
+ErrorWrongType > ReturnFileErrors
+ErrorTooLarge > ReturnFileErrors
+WarnMimeType > ReturnFileWarnings
+
+ValidationSuccess > ReturnFileSuccess
+
+ReturnFileErrors > EndFile
+ReturnFileWarnings > EndFile
+ReturnFileSuccess > EndFile
+
+LocationValidation > CheckEmpty
+
+CheckEmpty > ErrorEmptyLocation: Yes
+CheckEmpty > TrimWhitespace: No
+
+TrimWhitespace > CheckLength
+
+CheckLength > ErrorTooLong: No
+CheckLength > CheckSpecialChars: Yes
+
+CheckSpecialChars > ErrorInvalidChars: Yes
+CheckSpecialChars > CheckAvailable: No
+
+CheckAvailable > CheckInList: Yes
+
+CheckInList > LocationSuccess: Yes
+CheckInList > WarnNotInList: No
+
+CheckAvailable > ManualEntry: No
+
+ManualEntry > LocationSuccess
+WarnNotInList > LocationSuccess
+
+ErrorEmptyLocation > ReturnLocationErrors
+ErrorTooLong > ReturnLocationErrors
+ErrorInvalidChars > ReturnLocationErrors
+
+LocationSuccess > ReturnLocationSuccess
+
+ReturnLocationErrors > EndLocation
+ReturnLocationSuccess > EndLocation
+
+EndFile > ProcessValid
+EndLocation > ProcessValid
+
+ProcessValid > EnableProcessing: Yes
+ProcessValid > DisableProcessing: No
+
+EnableProcessing > ShowUserSuccess
+DisableProcessing > ShowUserError
+
+ShowUserSuccess > End
+ShowUserError > End

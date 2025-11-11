@@ -1,0 +1,153 @@
+// Single Location Temperature Calculation
+// Shows the processing flow for calculating average temperature for one location
+// Color scheme: Blue = User/UI, Purple = App Logic, Yellow = Validation, Red = Errors, Orange = Workers, Green = Cache, Cyan = External Library
+
+User [icon: user, color: blue]
+LocationInput [icon: search, color: blue]
+MainApp [icon: svelte, color: purple]
+Validators [icon: shield, color: yellow]
+ErrorMessage [icon: alert-triangle, color: red]
+ProgressBar [icon: clock, color: blue]
+WorkerManager [icon: cpu, color: purple]
+Cache [icon: database, color: green]
+Calculator [icon: calculator, color: yellow]
+WorkerPool [icon: server, color: orange]
+CSVWorker [icon: server, color: orange]
+PapaParse [icon: npm, color: cyan]
+ResultsCard [icon: check-circle, color: blue]
+
+User > LocationInput: Select location ID
+activate LocationInput
+LocationInput > MainApp: onchange event
+deactivate LocationInput
+
+User > MainApp: Click Calculate
+activate MainApp
+
+MainApp > Validators: Validate location ID
+activate Validators
+Validators > Validators: Check not empty
+Validators > Validators: Check length under 200 chars
+Validators > MainApp: ValidationResult
+deactivate Validators
+
+alt [label: location is invalid] {
+  MainApp > ErrorMessage: Show validation error
+  ErrorMessage > User: Display error
+} else [label: location is valid] {
+  MainApp > MainApp: Set processing = true
+  MainApp > ProgressBar: Show progress bar
+  activate ProgressBar
+
+  MainApp > WorkerManager: Process file for location ID
+  activate WorkerManager
+
+  WorkerManager > Cache: Retrieve cached data
+  activate Cache
+
+  alt [label: cache hit - file already indexed] {
+    Cache > WorkerManager: Return IndexedFileData
+    deactivate Cache
+
+    WorkerManager > Calculator: Calculate average from readings
+    activate Calculator
+
+    Calculator > Calculator: Get readings for location ID
+
+    loop [label: for each reading in readings] {
+      Calculator > Calculator: Add temperature to sum
+      Calculator > Calculator: Increment count
+    }
+
+    Calculator > Calculator: Calculate average = sum / count
+    Calculator > WorkerManager: ProcessingResult fromCache true
+    deactivate Calculator
+
+  } else [label: cache miss - first calculation] {
+    deactivate Cache
+    WorkerManager > WorkerPool: Get available worker
+    activate WorkerPool
+
+    WorkerPool > CSVWorker: Post process message
+    activate CSVWorker
+
+    CSVWorker > PapaParse: Stream parse file
+    activate PapaParse
+
+    loop [label: for each chunk] {
+      PapaParse > CSVWorker: Chunk of rows
+
+      loop [label: for each row in chunk] {
+        CSVWorker > CSVWorker: Check if Temperature water characteristic
+
+        alt [label: match characteristic] {
+          CSVWorker > CSVWorker: Check if MonitoringLocationID matches
+
+          alt [label: match location] {
+            CSVWorker > Calculator: Parse numeric value from ResultValue
+            activate Calculator
+            Calculator > Calculator: Extract number from format like 8.3 deg C
+            Calculator > CSVWorker: Return temperature value or null
+            deactivate Calculator
+
+            alt [label: valid number] {
+              CSVWorker > CSVWorker: Add temperature to sum
+              CSVWorker > CSVWorker: Increment count
+
+              opt [label: first time processing this location] {
+                CSVWorker > CSVWorker: Store reading in index Map
+              }
+            }
+          }
+        }
+      }
+
+      CSVWorker > MainApp: Progress update at 10% intervals
+      MainApp > ProgressBar: Update progress
+      ProgressBar > User: Show progress percentage
+    }
+
+    PapaParse > CSVWorker: Parsing complete
+    deactivate PapaParse
+
+    CSVWorker > CSVWorker: Calculate average = sum / count
+    CSVWorker > CSVWorker: Build IndexedFileData with Map
+    CSVWorker > WorkerPool: Return ProcessingResult with IndexedFileData
+    deactivate CSVWorker
+
+    WorkerPool > WorkerManager: Return results
+    WorkerManager > WorkerPool: Release worker back to pool
+    deactivate WorkerPool
+
+    WorkerManager > Cache: Store indexed data in cache
+    activate Cache
+    Cache > Cache: Create cache entry
+    Cache > Cache: Check memory limit 500MB
+
+    opt [label: cache full] {
+      Cache > Cache: Evict LRU entry from tail node
+    }
+
+    Cache > Cache: Add new entry to head
+    Cache > Cache: Set 30 minute TTL
+    deactivate Cache
+  }
+
+  WorkerManager > MainApp: ProcessingResult
+  deactivate WorkerManager
+
+  MainApp > MainApp: Set processing = false
+  MainApp > ProgressBar: Hide progress bar
+  deactivate ProgressBar
+
+  MainApp > ResultsCard: Display result
+  activate ResultsCard
+  ResultsCard > User: Show average count and time
+  deactivate ResultsCard
+
+  opt [label: cached result] {
+    ResultsCard > User: Show Retrieved from cache indicator
+  }
+
+  deactivate MainApp
+}

@@ -1,0 +1,5 @@
+Date,Browser,File,FileSize,LocationCount,TotalTime,AvgPerLocation,CacheHitTime,MemoryUsage,Notes
+2025-01-09,Chrome,lk09-0b65,387MB,1,4200ms,4200ms,N/A,350MB,First location - cache miss (indexing)
+2025-01-09,Chrome,lk09-0b65,387MB,10,5100ms,510ms,98ms,350MB,10 locations - cache hit for 9
+2025-01-09,Chrome,vahx-dq27,638KB,1,150ms,150ms,N/A,5MB,Small file - first location
+2025-01-09,Chrome,vahx-dq27,638KB,5,650ms,130ms,95ms,5MB,Small file - 5 locations

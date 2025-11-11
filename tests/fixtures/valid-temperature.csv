@@ -1,0 +1,8 @@
+DatasetName,MonitoringLocationID,MonitoringLocationName,MonitoringLocationLatitude,MonitoringLocationLongitude,ActivityType,ActivityMediaName,ActivityStartDate,ActivityStartTime/Time,ActivityStartTime/TimeZoneCode,CharacteristicName,ResultValue,ResultUnit,ResultDetectionCondition,MethodSpeciation
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-15,10:00:00,EST,Temperature, water,8.3 deg C,deg C,,
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-16,10:00:00,EST,Temperature, water,9.1 deg C,deg C,,
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-17,10:00:00,EST,Temperature, water,7.5 deg C,deg C,,
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-18,10:00:00,EST,pH,7.2 None,None,,
+Test Dataset,Different Location,Other Site,45.9876,-75.1234,Field Msr/Obs,Water,2024-01-15,10:00:00,EST,Temperature, water,12.5 deg C,deg C,,
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-19,10:00:00,EST,Temperature, water,8.8 deg C,deg C,,
+Test Dataset,Indian Bay D-IBS,Indian Bay,45.1234,-75.5678,Field Msr/Obs,Water,2024-01-20,10:00:00,EST,Temperature, water,Not Detected,deg C,Not Detected,

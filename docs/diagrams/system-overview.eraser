@@ -1,0 +1,27 @@
+// ThermaFlow System Overview
+// High-level architecture showing main components and data flow
+
+User [icon: user, label: User]
+CSV File [icon: aws-s3, label: CSV File]
+
+Browser [icon: browser, label: Browser] {
+  UI Layer [icon: monitor, label: UI Components]
+  Business Logic [icon: cpu, label: Business Logic]
+  Worker Pool [icon: server, label: Worker Pool (3 workers)]
+  Cache Layer [icon: database, label: LRU Cache (500MB)]
+}
+
+// External Dependencies
+PapaParse [icon: npm, label: PapaParse Library]
+SvelteKit [icon: svelte, label: SvelteKit Framework]
+
+// Data Flow
+User > Browser: Upload CSV & Select Location
+Browser > CSV File: Read Stream
+CSV File > Worker Pool: Parse Chunks
+Worker Pool > PapaParse: Stream Parse
+PapaParse > Worker Pool: Parsed Rows
+Worker Pool > Business Logic: Filter & Calculate
+Business Logic > Cache Layer: Store Results
+Cache Layer > UI Layer: Display Results
+UI Layer > User: Show Average Temperature

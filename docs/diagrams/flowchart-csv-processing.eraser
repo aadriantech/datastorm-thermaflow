@@ -1,0 +1,95 @@
+// CSV Processing Algorithm Flowchart
+// Shows the streaming accumulator pattern with O(1) space complexity
+// Color scheme: Green = Start/Success, Blue = Processing, Yellow = Decisions, Orange = Progress, Red = Skip/Error, Purple = Cache/Optional
+
+Start [shape: oval, label: "Start CSV Processing", color: green]
+InitAccumulators [shape: rect, label: "Initialize: sum = 0, count = 0", color: blue]
+StartStream [shape: rect, label: "Begin streaming with PapaParse", color: blue]
+ReceiveChunk [shape: diamond, label: "Receive chunk?", color: yellow]
+ProcessChunk [shape: rect, label: "Get next chunk of rows", color: blue]
+StreamComplete [shape: rect, label: "Streaming complete", color: blue]
+GetRow [shape: diamond, label: "More rows in chunk?", color: yellow]
+ReadRow [shape: rect, label: "Read next row", color: blue]
+UpdateProgress [shape: rect, label: "Update progress bar if 10% milestone", color: orange]
+CheckCharacteristic [shape: diamond, label: "CharacteristicName == Temperature water?", color: yellow]
+SkipRow [shape: rect, label: "Skip row", color: red]
+CheckLocation [shape: diamond, label: "MonitoringLocationID == target location?", color: yellow]
+ExtractValue [shape: rect, label: "Extract ResultValue string", color: blue]
+ParseValue [shape: rect, label: "Parse numeric value using regex", color: blue]
+CheckValid [shape: diamond, label: "Valid number?", color: yellow]
+AccumulateSum [shape: rect, label: "sum += value", color: green]
+AccumulateCount [shape: rect, label: "count++", color: green]
+OptionalIndex [shape: diamond, label: "Building index?", color: yellow]
+StoreReading [shape: rect, label: "Store reading in Map locationId readings", color: purple]
+ReportProgress [shape: rect, label: "Send progress event to main thread", color: orange]
+CheckCount [shape: diamond, label: "count > 0?", color: yellow]
+CalculateAverage [shape: rect, label: "average = sum / count", color: green]
+SetNull [shape: rect, label: "average = null", color: red]
+BuildResult [shape: rect, label: "Build ProcessingResult", color: blue]
+CheckIndexBuilt [shape: diamond, label: "Index was built?", color: yellow]
+AttachIndex [shape: rect, label: "Attach IndexedFileData", color: purple]
+ResultOnly [shape: rect, label: "Result only", color: blue]
+ReturnResult [shape: rect, label: "Return to main thread", color: blue]
+End [shape: oval, label: "Processing Complete", color: green]
+
+Start > InitAccumulators
+
+InitAccumulators > StartStream
+
+StartStream > ReceiveChunk
+
+ReceiveChunk > ProcessChunk: Yes
+ReceiveChunk > StreamComplete: No
+
+ProcessChunk > GetRow
+
+GetRow > ReadRow: Yes
+GetRow > UpdateProgress: No
+
+ReadRow > CheckCharacteristic
+
+CheckCharacteristic > SkipRow: No
+CheckCharacteristic > CheckLocation: Yes
+
+CheckLocation > SkipRow: No
+CheckLocation > ExtractValue: Yes
+
+ExtractValue > ParseValue
+
+ParseValue > CheckValid
+
+CheckValid > SkipRow: No
+CheckValid > AccumulateSum: Yes
+
+AccumulateSum > AccumulateCount
+
+AccumulateCount > OptionalIndex
+
+OptionalIndex > StoreReading: Yes
+OptionalIndex > SkipRow: No
+
+StoreReading > SkipRow
+
+SkipRow > GetRow
+
+UpdateProgress > ReportProgress
+ReportProgress > ReceiveChunk
+
+StreamComplete > CheckCount
+
+CheckCount > CalculateAverage: Yes
+CheckCount > SetNull: No
+
+CalculateAverage > BuildResult
+
+SetNull > BuildResult
+
+BuildResult > CheckIndexBuilt
+
+CheckIndexBuilt > AttachIndex: Yes
+CheckIndexBuilt > ResultOnly: No
+
+AttachIndex > ReturnResult
+ResultOnly > ReturnResult
+
+ReturnResult > End

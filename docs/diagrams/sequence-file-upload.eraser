@@ -1,0 +1,95 @@
+// File Upload and Location Scanning Flow
+// Shows the complete sequence from file selection to location detection
+// Color scheme: Blue = User/UI, Purple = App Logic, Yellow = Validation, Red = Errors, Orange = Workers, Green = Cache, Cyan = External Library
+
+User [icon: user, color: blue]
+FileUpload [icon: cloud-upload, color: blue]
+Validators [icon: shield, color: yellow]
+ErrorMessage [icon: alert-triangle, color: red]
+MainApp [icon: svelte, color: purple]
+WorkerManager [icon: cpu, color: purple]
+Cache [icon: database, color: green]
+WorkerPool [icon: server, color: orange]
+CSVWorker [icon: server, color: orange]
+PapaParse [icon: npm, color: cyan]
+ProgressBar [icon: clock, color: blue]
+LocationInput [icon: search, color: blue]
+
+// File selection and validation
+User > FileUpload: Drop/Select CSV file
+activate FileUpload
+
+FileUpload > Validators: Validate file
+activate Validators
+Validators > Validators: Check type is CSV
+Validators > Validators: Check size under 500MB
+Validators > Validators: Generate warnings if over 100MB
+Validators > FileUpload: ValidationResult
+deactivate Validators
+
+alt [label: file is invalid] {
+  FileUpload > ErrorMessage: Show validation error
+  ErrorMessage > User: Display error
+  deactivate FileUpload
+} else [label: file is valid] {
+  FileUpload > MainApp: onupload event
+  deactivate FileUpload
+  activate MainApp
+
+  MainApp > MainApp: Set file state
+  MainApp > WorkerManager: Scan location IDs from file
+  activate WorkerManager
+
+  WorkerManager > Cache: Check cache for file
+  activate Cache
+
+  alt [label: cache hit] {
+    Cache > WorkerManager: Return cached location IDs
+    deactivate Cache
+  } else [label: cache miss] {
+    deactivate Cache
+    WorkerManager > WorkerPool: Get available worker
+    activate WorkerPool
+
+    WorkerPool > CSVWorker: Post scan message
+    activate CSVWorker
+
+    CSVWorker > PapaParse: Stream parse file
+    activate PapaParse
+
+    loop [label: for each chunk] {
+      PapaParse > CSVWorker: Chunk of rows
+      CSVWorker > CSVWorker: Extract MonitoringLocationID
+      CSVWorker > CSVWorker: Add to Set for deduplication
+      CSVWorker > MainApp: Progress update at 10% intervals
+      MainApp > ProgressBar: Update progress
+      ProgressBar > User: Show progress percentage
+    }
+
+    PapaParse > CSVWorker: Parsing complete
+    deactivate PapaParse
+
+    CSVWorker > CSVWorker: Sort unique location IDs
+    CSVWorker > WorkerPool: Return ScanResult
+    deactivate CSVWorker
+
+    WorkerPool > WorkerManager: location IDs array
+    WorkerManager > WorkerPool: Release worker back to pool
+    deactivate WorkerPool
+
+    WorkerManager > Cache: Store indexed data
+    activate Cache
+    Cache > Cache: Create cache entry with timestamp
+    deactivate Cache
+  }
+
+  WorkerManager > MainApp: ScanResult
+  deactivate WorkerManager
+
+  MainApp > LocationInput: Populate dropdown
+  activate LocationInput
+  LocationInput > User: Show location options
+  deactivate LocationInput
+
+  deactivate MainApp
+}

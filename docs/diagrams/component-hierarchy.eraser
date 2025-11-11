@@ -1,0 +1,36 @@
+// Component Hierarchy and State Management
+// Shows Svelte 5 component structure with state, props, and events
+
+Main App [icon: svelte, label: routes/+page.svelte]
+
+UI Components [label: UI Components] {
+  FileUpload [icon: cloud-upload, label: FileUpload.svelte]
+  LocationInput [icon: search, label: LocationInput.svelte]
+  ProgressBar [icon: clock, label: ProgressBar.svelte]
+  ResultsCard [icon: check-circle, label: ResultsCard.svelte]
+  ErrorMessage [icon: alert-triangle, label: ErrorMessage.svelte]
+}
+
+Business Logic [label: Business Logic Layer] {
+  WorkerManager [icon: cpu, label: workerManager.ts]
+  Validators [icon: shield, label: validators.ts]
+  Calculator [icon: calculator, label: calculator.ts]
+  Formatters [icon: type, label: formatters.ts]
+}
+
+Worker Thread [label: Worker Thread] {
+  CSV Worker [icon: server, label: csvProcessor.worker.ts]
+  PapaParse [icon: npm, label: PapaParse Library]
+}
+
+Cache [icon: database, label: FileDataCache (LRU)]
+
+// Data Flow
+Main App > UI Components: Props & State
+UI Components > Main App: Events (onupload, onchange)
+Main App > WorkerManager: processFile()
+WorkerManager > CSV Worker: postMessage()
+CSV Worker > PapaParse: parse()
+CSV Worker > Main App: results
+WorkerManager > Cache: store/retrieve
+Cache > WorkerManager: cached data

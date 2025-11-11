@@ -1,0 +1,94 @@
+// LRU Cache Management Flowchart
+// Shows cache operations, eviction strategy, and memory management
+// Color scheme: Green = Success/Hit, Blue = Processing, Yellow = Decisions, Red = Miss/Expired, Orange = Eviction, Purple = Memory/Metadata
+
+Start [shape: oval, label: "Cache Request", color: blue]
+CheckOperation [shape: diamond, label: "Operation type?", color: yellow]
+GenerateKey [shape: rect, label: "Generate cache key: filename|size|modified", color: blue]
+GenerateKeySET [shape: rect, label: "Generate cache key: filename|size|modified", color: blue]
+LookupCache [shape: diamond, label: "Key exists in cache?", color: yellow]
+HitFound [shape: rect, label: "Cache HIT", color: green]
+MissNotFound [shape: rect, label: "Cache MISS", color: red]
+CheckTTL [shape: diamond, label: "Entry age < 30 min?", color: yellow]
+ValidEntry [shape: rect, label: "Entry is valid", color: green]
+ExpiredEntry [shape: rect, label: "Entry expired", color: red]
+MoveToHead [shape: rect, label: "Move node to head (most recently used)", color: blue]
+RemoveExpired [shape: rect, label: "Remove expired node", color: orange]
+UpdateTimestamp [shape: rect, label: "Update last access timestamp", color: purple]
+ReturnData [shape: rect, label: "Return IndexedFileData", color: green]
+EndGET [shape: oval, label: "Cache GET complete", color: green]
+ReturnNull [shape: rect, label: "Return null", color: red]
+CheckExists [shape: diamond, label: "Key already in cache?", color: yellow]
+UpdateExisting [shape: rect, label: "Update existing entry", color: blue]
+CheckMemory [shape: diamond, label: "Cache memory < 500MB limit?", color: yellow]
+RefreshEntry [shape: rect, label: "Refresh timestamp and data", color: blue]
+MoveSETHead [shape: rect, label: "Move to head", color: blue]
+EndSET [shape: oval, label: "Cache SET complete", color: green]
+AddNewEntry [shape: rect, label: "Create new cache entry", color: blue]
+NeedEviction [shape: rect, label: "Need to evict LRU entries", color: orange]
+FindVictim [shape: rect, label: "Find tail node (least recently used)", color: orange]
+CalculateVictimSize [shape: rect, label: "Calculate victim memory size", color: purple]
+RemoveVictim [shape: rect, label: "Remove tail node from cache", color: orange]
+UpdateLinkedList [shape: rect, label: "Update doubly-linked list pointers", color: blue]
+UpdateMemoryUsed [shape: rect, label: "Decrease total memory counter", color: purple]
+CheckStillFull [shape: diamond, label: "Enough space now?", color: yellow]
+CreateNode [shape: rect, label: "Create new cache node", color: blue]
+EstimateMemory [shape: rect, label: "Estimate memory size: Map entries + metadata", color: purple]
+AddToHead [shape: rect, label: "Add node to head (most recently used)", color: blue]
+UpdateMemoryTotal [shape: rect, label: "Increase total memory counter", color: purple]
+SetTTL [shape: rect, label: "Set 30-minute TTL", color: purple]
+
+Start > CheckOperation
+
+CheckOperation > GenerateKey: GET
+CheckOperation > GenerateKeySET: SET
+
+GenerateKey > LookupCache
+
+LookupCache > HitFound: Yes
+LookupCache > MissNotFound: No
+
+HitFound > CheckTTL
+
+CheckTTL > ValidEntry: Yes
+CheckTTL > ExpiredEntry: No
+
+ValidEntry > MoveToHead
+ExpiredEntry > RemoveExpired
+RemoveExpired > MissNotFound
+
+MoveToHead > UpdateTimestamp
+UpdateTimestamp > ReturnData
+ReturnData > EndGET
+
+MissNotFound > ReturnNull
+ReturnNull > EndGET
+
+GenerateKeySET > CheckExists
+
+CheckExists > UpdateExisting: Yes
+CheckExists > CheckMemory: No
+
+UpdateExisting > RefreshEntry
+RefreshEntry > MoveSETHead
+MoveSETHead > EndSET
+
+CheckMemory > AddNewEntry: Yes
+CheckMemory > NeedEviction: No
+
+NeedEviction > FindVictim
+FindVictim > CalculateVictimSize
+CalculateVictimSize > RemoveVictim
+RemoveVictim > UpdateLinkedList
+UpdateLinkedList > UpdateMemoryUsed
+UpdateMemoryUsed > CheckStillFull
+
+CheckStillFull > AddNewEntry: Yes
+CheckStillFull > FindVictim: No
+
+AddNewEntry > CreateNode
+CreateNode > EstimateMemory
+EstimateMemory > AddToHead
+AddToHead > UpdateMemoryTotal
+UpdateMemoryTotal > SetTTL
+SetTTL > EndSET
